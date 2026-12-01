@@ -512,6 +512,7 @@ function applyRemote(d){
 async function fbTest(){const u=fbBase();if(!u){fbSet('Nejdřív zadej databaseURL.',true);return}fbSet('Testuji…');try{const r=await fetch(u+'?shallow=true');fbSet(r.ok?'✓ Připojeno ('+r.status+')':'Chyba '+r.status+' – zkontroluj pravidla databáze',!r.ok)}catch(e){fbSet('Nelze se připojit (síť / CORS / sandbox).',true)}}
 async function fbPush(silent){const u=fbBase();if(!u){if(!silent)fbSet('Nejdřív zadej databaseURL.',true);return}
   if(S.demo&&silent)return;
+  if(silent&&!S.orders.length&&!S.watches.length&&!S.wishlist.length)return; // ochrana: prázdná aplikace nikdy nepřepíše cloud
   try{const r=await fetch(u,{method:'PUT',body:JSON.stringify(payload())});fbSet(r.ok?'✓ Odesláno '+new Date().toLocaleTimeString('cs-CZ'):'Chyba '+r.status,!r.ok)}catch(e){fbSet('Odeslání se nezdařilo (offline?).',true)}}
 async function fbPull(){const u=fbBase();if(!u){fbSet('Nejdřív zadej databaseURL.',true);return}
   try{const r=await fetch(u);if(!r.ok){fbSet('Chyba '+r.status,true);return}const d=await r.json();if(!d||!d.updated){fbSet('V cloudu zatím nejsou data.',true);return}
@@ -523,7 +524,7 @@ async function fbSync(manual){
     const res=await fetch(r+'/updated.json');if(!res.ok)throw new Error(res.status);
     const ru=await res.json();
     if(ru==null){if(!S.demo)await fbPush(true)}
-    else if(S.demo||ru>S.updated){const rd=await fetch(r+'.json');const d=await rd.json();if(d&&d.updated){applyRemote(d);fbSet('✓ Staženo novější data');if(manual)toast('Staženo z cloudu')}}
+    else if(S.demo||ru>S.updated||(!S.orders.length&&!S.watches.length&&!S.wishlist.length)){const rd=await fetch(r+'.json');const d=await rd.json();if(d&&d.updated){applyRemote(d);fbSet('✓ Staženo novější data');if(manual)toast('Staženo z cloudu')}}
     else if(ru<S.updated)await fbPush(true);
     else if(manual)fbSet('✓ Synchronizováno – beze změn');
   }catch(e){if(manual)fbSet('Synchronizace se nezdařila (offline?).',true)}
@@ -653,7 +654,7 @@ document.addEventListener('submit',e=>{
 window.addEventListener('hashchange',()=>render());
 
 /* ========== Start ========== */
-(function(){const m=(location.hash||'').match(/^#sync-([A-Za-z0-9-]{8,60})$/);if(m){S.settings.fb.url=S.settings.fb.url||DEFAULT_DB;S.settings.fb.path=m[1];S.settings.fb.auto=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}save(true)}})();
+(function(){const m=(location.hash||'').match(/^#sync-([A-Za-z0-9-]{8,60})$/);if(m){S.settings.fb.url=S.settings.fb.url||DEFAULT_DB;S.settings.fb.path=m[1];S.settings.fb.auto=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!S.orders.length&&!S.watches.length&&!S.wishlist.length)S.updated=0;save(true,true)}})();
 dynamicManifest();render();
 if(/^https?:$/.test(location.protocol)&&window.self===window.top)registerSW(true).catch(()=>{});
 fbSync().finally(()=>setTimeout(autoImages,800));
