@@ -1,0 +1,37 @@
+/* ===== UX vrstva: přístupnost, dotyk, stavy (WCAG 2.2 AA) ===== */
+.skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--ac);color:var(--on);padding:10px 14px;border-radius:10px;font-weight:700;transition:top .2s}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0}
+#main:focus{outline:none}
+.offline{position:sticky;top:0;z-index:70;background:#7c2d12;color:#ffedd5;text-align:center;font-size:13.5px;font-weight:600;padding:8px 14px}
+.offline[hidden]{display:none}
+.btn.ic{width:44px;padding:0;position:relative;justify-content:center}
+.btn .dot{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--mu)}
+.btn .dot.ok{background:var(--ac)}.btn .dot.off{background:#f97316}
+.hdr{align-items:center}.hdr .brand{margin-right:auto}
+.hact{flex-basis:auto;flex-wrap:nowrap;order:3}.tabs{margin-left:0;order:2}
+.hdr .btn{min-height:44px}
+.field label.fl,label.fl{display:block;font-size:12.5px;color:var(--mu);margin:0 0 4px;font-weight:600}
+kbd{font:600 11px/1 inherit;border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:2px 5px;color:var(--mu)}
+.empty .btn{margin-top:6px}
+.tbl-note{font-size:12.5px;color:var(--mu)}
+@media(pointer:coarse),(max-width:900px){
+  .btn,.chip,.tabs a,.seg button,.sel,.rec .x,.tst button{min-height:44px}
+  .btn.sm,.skip{min-height:44px}
+  .rec .x{min-width:44px}
+  .tcard,.swatch,[data-act=accent]{min-width:44px;min-height:44px}
+  input,select,textarea{font-size:16px;min-height:44px}
+}
+@media(max-width:900px){
+  .hdr{flex-wrap:wrap}.hdr .brand{flex:1}.hact{order:2;margin-left:auto}.tabs{order:3;flex-basis:100%}
+  .btn.pri .lbl{display:none}.btn.pri{width:44px;padding:0;justify-content:center}
+}
+@media(max-width:1100px) and (min-width:901px){.btn.pri .lbl{display:inline}}
+@media(forced-colors:active){.tabs a.on{outline:2px solid CanvasText}}
+@media(max-width:900px){
+  .rw2{flex-wrap:wrap}.rw2 .t{flex:1 1 60%}.rw2>.row:last-child{flex:1 1 100%!important;justify-content:flex-end}
+  .rw2 .btn{flex:1}
+  .kpi .v{font-size:26px;white-space:nowrap}
+  .sech{flex-wrap:wrap;gap:4px}
+}
