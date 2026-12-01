@@ -259,7 +259,7 @@ function vPrices(){
   return `<div class="top"><div><h1>Hlídač cen</h1><div class="sub">Napiš název produktu – ceny ve všech obchodech najdu sám a ohlídám pokles. Historie se ukládá.</div></div></div>
    <div class="grid kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><div class="l">Sledovaných produktů</div><div class="v" style="color:#38bdf8">${S.watches.length}</div><div class="s">${nOff} porovnávaných nabídek</div></div>
     <div class="card kpi"><div class="l">Při nákupu nejlevnější varianty</div><div class="v gr">${money(sumBest)}</div></div><div class="card kpi"><div class="l">Součet rozdílů min. a max. cen</div><div class="v">${money(sumSpread)}</div></div></div>
-   <form class="card sec" data-form="addWatch"><div class="row" style="flex-wrap:nowrap"><input name="q" required placeholder="Napiš název produktu – obchody a ceny najdu sám (např. JBL Tour One M2)"><button class="btn pri" type="submit">Hlídat</button></div><div class="row sub" style="justify-content:space-between;margin-top:8px"><span>Ceny se kontrolují automaticky, historie se ukládá denně.</span><span>${S.watches.length?`<button class="btn sm" type="button" data-act="w-refresh-all">↻ Obnovit ceny</button>`:''}</span></div></form>`+
+   <form class="card sec" data-form="addWatch"><div class="row" style="flex-wrap:nowrap"><input name="q" required placeholder="Název produktu (např. JBL Tour One M2) nebo odkaz na konkrétní nabídku"><button class="btn pri" type="submit">Hlídat</button></div><div class="row sub" style="justify-content:space-between;margin-top:8px"><span>Stačí název – obchody a ceny najdu sám. Odkaz na e-shop = hlídá jen tuto nabídku.</span><span>${S.watches.length?`<button class="btn sm" type="button" data-act="w-refresh-all">↻ Obnovit ceny</button>`:''}</span></div></form>`+
   (S.watches.length?`<div class="grid watches">${cards}</div>`:`<div class="card empty">Zatím nic nehlídáš. Zadej název nebo odkaz na produkt.</div>`);
 }
 function chartSvg(w){
@@ -288,9 +288,9 @@ function watchModal(id,focus){
    <div class="row" style="margin:12px 0 0"><label class="chip ${w.fFree?'on':''}"><input type="checkbox" data-act="w-flag" data-id="${w.id}" data-v="fFree" ${w.fFree?'checked':''} style="width:auto;margin-right:6px">Jen doprava zdarma</label><label class="chip ${w.fFast?'on':''}"><input type="checkbox" data-act="w-flag" data-id="${w.id}" data-v="fFast" ${w.fFast?'checked':''} style="width:auto;margin-right:6px">Jen rychlé dodání (skladem, do 3 dnů)</label></div>
    <h2 style="margin:14px 0 8px;font-size:15px">Přehled cen a variant podle obchodů</h2>
    ${st.of.length?st.of.map((x,i)=>`<div class="offer"><div style="flex:1;min-width:0"><b>${esc(x.s.name)}</b>${i===0?' <span class="badge ok">NEJLEPŠÍ CENA</span>':` <span class="badge warn">${sgn(x.p-b.p)} (+${Math.round((x.p/b.p-1)*100)} %) oproti nejlevnějšímu</span>`}<div class="bar"><i style="width:${Math.round(b.p/x.p*100)}%"></i></div><div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${chips(x.m)}</div></div><b>${money(x.p)}</b>${x.s.url?`<a class="btn sm pri" target="_blank" rel="noopener" href="${esc(x.s.url)}">Otevřít</a>`:''}</div>`).join(''):'<div class="card empty">Zatím žádná zapsaná cena.</div>'}
-   <form class="card" style="margin:12px 0" data-form="addOffer"><input type="hidden" name="id" value="${w.id}"><div class="sub" style="margin-bottom:6px">Zapsat / aktualizovat cenu z e-shopu (můžeš přidat i variantu, např. „Alza.cz (rozbalený)“)</div>
+   <details class="card" style="margin:12px 0" ${focus?'open':''}><summary style="cursor:pointer;font-weight:600">Ruční zápis ceny (nepovinné)</summary><form data-form="addOffer" style="margin-top:10px"><input type="hidden" name="id" value="${w.id}"><div class="sub" style="margin-bottom:6px">Zapsat / aktualizovat cenu z e-shopu (můžeš přidat i variantu, např. „Alza.cz (rozbalený)“)</div>
     <div class="row" style="flex-wrap:nowrap"><input name="shop" list="shopl" required placeholder="E-shop / varianta" autocomplete="off"><datalist id="shopl">${w.shops.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist><input name="price" type="number" min="1" inputmode="numeric" required placeholder="Cena Kč" style="max-width:130px"><button class="btn pri" type="submit">Zapsat</button></div>
-    <input name="url" placeholder="Odkaz na nabídku (nepovinné)" style="margin-top:8px"></form>
+    <input name="url" placeholder="Odkaz na nabídku (nepovinné)" style="margin-top:8px"></form></details>
    <h2 style="margin:14px 0 8px;font-size:15px">Záznamy cenové historie</h2>
    <div class="card">${st.r.length?st.r.map(x=>`<div class="rec"><span>${fshort(x.t)}. • <b>${esc(x.shop)}</b></span><span>${money(x.p)} <button class="x" data-act="del-rec" data-id="${w.id}" data-hi="${x.hi}" data-k="${x.k}" aria-label="Smazat záznam">✕</button></span></div>`).join(''):'<div class="sub">Zatím nic.</div>'}</div>
    <div class="row" style="margin-top:14px"><button class="btn" data-act="w-refresh" data-id="${w.id}">↻ Obnovit ceny</button><button class="btn" data-act="w-wish" data-id="${w.id}">Přidat do seznamu</button><div class="spacer"></div><button class="btn bad" data-act="w-del" data-id="${w.id}">Smazat produkt</button></div>`);
@@ -624,7 +624,7 @@ document.addEventListener('change',e=>{
 const REFRESH_MS=6*3600e3;
 function applyOffers(w,r){
   const prev=bestOf(w),prevP=prev?prev.price:0;
-  if(!w.hurl&&!w.iurl&&!w.hist.some(h=>h.p.some(x=>x>0))){w.shops=[];w.hist=[]} // výchozí prázdné obchody nahradí skutečné nabídky
+  if(!w.hurl&&!w.iurl&&!w.link&&!w.hist.some(h=>h.p.some(x=>x>0))){w.shops=[];w.hist=[]} // výchozí prázdné obchody nahradí skutečné nabídky
   const idx=n=>{let k=w.shops.findIndex(s=>s.name.toLowerCase()===n.toLowerCase());if(k<0){w.shops.push({name:n,url:r.url});k=w.shops.length-1}return k};
   const pr={};r.offers.forEach(o=>{const k=idx(o.shop);if(!pr[k]||o.price<pr[k])pr[k]=o.price});
   const pt=w.shops.map((_,k)=>pr[k]||-1);
@@ -638,11 +638,12 @@ function applyOffers(w,r){
 async function refreshWatch(w,opt){
   opt=opt||{};
   try{
-    const qs='q='+encodeURIComponent(w.name)+(w.hurl?'&u='+encodeURIComponent(w.hurl):'')+(w.iurl?'&i='+encodeURIComponent(w.iurl):'');
+    const qs=w.link?'l='+encodeURIComponent(w.link):'q='+encodeURIComponent(w.name)+(w.hurl?'&u='+encodeURIComponent(w.hurl):'')+(w.iurl?'&i='+encodeURIComponent(w.iurl):'');
     const r=await (await fetch('/api/price?'+qs)).json();
     w.checked=Date.now();
     if(!r.found){save();if(opt.announce)toast('Ceny se nepodařilo najít – zkus přesnější název nebo zapiš cenu ručně');render();return false}
-    if(opt.announce&&r.name&&!w.hurl&&!w.iurl)w.name=r.name;
+    if(opt.announce&&r.name&&!w.named)w.name=r.name;
+    if(r.link&&r.img&&!w.img)w.img=r.img;
     const d=applyOffers(w,r);save();render();
     if(opt.announce)toast('Nalezeno '+r.offers.length+' obchodů – nejlevněji '+(d.shop||r.offers[0].shop)+' '+money(d.nowP||r.offers[0].price));
     else if(d.prevP&&d.nowP&&d.nowP<d.prevP)toast('Pokles ceny: '+w.name+' −'+money(d.prevP-d.nowP)+' ('+d.shop+')');
@@ -654,21 +655,25 @@ async function refreshAll(force){
   if(refreshing||!/^https?:$/.test(location.protocol))return;refreshing=true;
   try{for(const w of S.watches.slice(0,12)){if(force||!w.checked||Date.now()-w.checked>REFRESH_MS){await refreshWatch(w);await new Promise(r=>setTimeout(r,700))}}}finally{refreshing=false}
 }
-function addWatch(q,price){
-  q=q.trim();if(!q)return;let name=q,shop=null,url='';
+function addWatch(q){
+  q=(q||'').trim();if(!q)return;let name=q,url='',link='',hurl='';
   if(/^https?:\/\//i.test(q)){
-    try{const u=new URL(q);url=q;const host=u.hostname.replace(/^www\./,'');shop=SHOPS.find(s=>host.toLowerCase().startsWith(s.toLowerCase().replace('.cz','')))||host.split('.')[0].replace(/^./,c=>c.toUpperCase());
-      const seg=u.pathname.split('/').filter(Boolean).pop()||host;name=decodeURIComponent(seg).replace(/\.(htm|html|php)$/i,'').replace(/-d\d+$/i,'').replace(/[-_+]+/g,' ').trim();name=name.charAt(0).toUpperCase()+name.slice(1)||host}catch(e){toast('Neplatný odkaz');return}
+    try{
+      const u=new URL(q);url=q;
+      if(/(^|\.)heureka\.cz$/.test(u.hostname)&&/^\/[a-z0-9-]+\/?$/.test(u.pathname))hurl=q.split('?')[0].split('#')[0];
+      else link=q;
+      const seg=u.pathname.split('/').filter(Boolean).pop()||u.hostname;
+      name=decodeURIComponent(seg).replace(/\.(htm|html|php)$/i,'').replace(/-d\d+$/i,'').replace(/[-_+]+/g,' ').trim();name=name.charAt(0).toUpperCase()+name.slice(1)||u.hostname;
+    }catch(e){toast('Neplatný odkaz');return}
   }
-  const rest=SHOPS.filter(s=>s!==shop),list=[...(shop?[shop]:[]),...rest].slice(0,4);
-  const p=+price>0?Math.round(+price):0;
-  const w={id:uid(),name,url,category:'Ostatní',shops:list.map((s,i)=>({name:s,url:i===0&&url?url:shopSearch(s,name)})),hist:p?[{t:Date.now(),p:list.map((_,i)=>i===0?p:0)}]:[],added:Date.now()};
+  const w={id:uid(),name,url,category:'Ostatní',shops:[],hist:[],added:Date.now()};
+  if(link)w.link=link;if(hurl)w.hurl=hurl;
   S.watches.unshift(w);save();autoImages();setTimeout(()=>refreshWatch(w,{announce:true}),50);return w;
 }
 document.addEventListener('submit',e=>{
   const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
   const fd=Object.fromEntries(new FormData(f).entries()),k=f.dataset.form;
-  if(k==='addWatch'){const w=addWatch(fd.q,fd.price);if(w){f.reset();render();toast('Hledám ceny v obchodech…')}}
+  if(k==='addWatch'){const w=addWatch(fd.q);if(w){f.reset();render();toast('Hledám ceny v obchodech…')}}
   if(k==='addPrice'){const w=S.watches.find(x=>x.id===fd.id),p=Math.round(+fd.price),k2=+fd.shop;if(w&&p>0){const last=w.hist[w.hist.length-1],same=last&&new Date(last.t).toDateString()===new Date().toDateString();
     if(same)last.p[k2]=p;else{const np=w.shops.map(()=>0);np[k2]=p;w.hist.push({t:Date.now(),p:np})}
     save();render();watchModal(w.id);toast('Cena zapsána')}}

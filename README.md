@@ -50,3 +50,8 @@ Funguje jen na nasazené adrese (Vercel), ne při otevření souboru z disku. Ne
 - **Idealo.de:** ke každému produktu se přidá řádek „Idealo.de (nejnižší v EU)" s cenou převedenou na Kč kurzem ČNB (bez dopravy do ČR). Pokud Idealo server blokuje, řádek se prostě nezobrazí.
 - **Amazon.de přes Keepa / CamelCamelCamel:** založ si zdarma sledování produktu s upozorněním e-mailem. Apps Script (`gmail-import.gs`, funkce `cenoveAlerty`) e-mail najde,
   spáruje s produktem v hlídači podle názvu (nebo založí nový) a zapíše cenu „Amazon.de". Zpracované e-maily dostanou štítek `myshop-ceny`.
+
+## Hlídač cen – jak zadávat
+- **Název produktu** (např. `JBL Tour One M2`) → najdou se všechny obchody a ceny (Heureka + Idealo.de).
+- **Odkaz na konkrétní nabídku** (např. adresa na alza.cz) → hlídá se jen tato nabídka (cena se čte ze stránky). U chráněných webů (Amazon) to nemusí projít – pak použij Keepa/CamelCamelCamel e-maily.
+- **Odkaz na produkt na Heurece** → porovnání všech obchodů z této stránky.

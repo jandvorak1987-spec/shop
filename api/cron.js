@@ -2,6 +2,7 @@
 // Vyžaduje proměnnou prostředí FB_PATH (tajná cesta). FB_URL je volitelná.
 const {lookup}=require('./_heureka');
 const {idealo}=require('./_idealo');
+const {pageLookup}=require('./_page');
 const DAY=864e5;
 module.exports=async(req,res)=>{
   const sec=process.env.CRON_SECRET;
@@ -17,9 +18,11 @@ module.exports=async(req,res)=>{
     const arr=Array.isArray(ws)?ws:Object.keys(ws||{}).map(k=>ws[k]);
     for(let i=0;i<arr.length;i++){
       const w=arr[i];if(!w)continue;
-      let r=null,d=null;try{r=await lookup({q:w.name,u:w.hurl})}catch(e){}
+      let r=null,d=null;
+      if(w.link){try{r=await pageLookup(w.link);if(r)r.url=''}catch(e){}}
+      else{try{r=await lookup({q:w.name,u:w.hurl})}catch(e){}
       try{d=await idealo({q:w.name,i:w.iurl})}catch(e){}
-      if(!r&&d)r={url:w.hurl||'',offers:[]};
+      if(!r&&d)r={url:w.hurl||'',offers:[]};}
       if(d)r.offers.push({shop:d.shop,price:d.price,eur:d.eur,ship:null,days:null,stock:''});
       if(!r||!r.offers.length){out.push({name:w.name,ok:false});continue}
       r.offers.sort((a,b)=>a.price-b.price);
