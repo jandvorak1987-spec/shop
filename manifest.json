@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#050506",
-  "theme_color": "#050506",
+  "background_color": "#030a07",
+  "theme_color": "#030a07",
   "icons": [
     {
       "src": "icon-192.png",
@@ -39,5 +39,37 @@
   "categories": [
     "shopping",
     "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Zásilky",
+      "url": "./#zasilky",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Hlídač cen",
+      "url": "./#ceny",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Nová objednávka",
+      "url": "./#zasilky",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
