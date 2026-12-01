@@ -11,8 +11,10 @@ module.exports=async(req,res)=>{
   const path=process.env.FB_PATH;
   if(!path){res.status(500).json({error:'FB_PATH není nastavena'});return}
   const root=base+'/'+path;
+  const SEC=process.env.FB_SECRET?'auth='+encodeURIComponent(process.env.FB_SECRET):'';
+  const J=(p,q)=>root+p+'.json'+(SEC||q?'?'+[SEC,q].filter(Boolean).join('&'):'');
   try{
-    const ws=await (await fetch(root+'/watches.json')).json();
+    const ws=await (await fetch(J('/watches'))).json();
     const list=Array.isArray(ws)?ws:Object.values(ws||{});
     const out=[];let changed=0;
     const arr=Array.isArray(ws)?ws:Object.keys(ws||{}).map(k=>ws[k]);
@@ -34,10 +36,21 @@ module.exports=async(req,res)=>{
       const last=hist[hist.length-1],same=last&&new Date(last.t).toDateString()===new Date().toDateString();
       if(same)hist[hist.length-1]={t:last.t,p:pt};else hist.push({t:Date.now(),p:pt});
       const keep=hist.filter(h=>Date.now()-h.t<800*DAY);
-      await fetch(root+'/watches/'+i+'.json',{method:'PATCH',body:JSON.stringify({shops,hist:keep,hurl:r.url||w.hurl||'',iurl:d?d.url:(w.iurl||''),checked:Date.now(),meta})});
+      await fetch(J('/watches/'+i),{method:'PATCH',body:JSON.stringify({shops,hist:keep,hurl:r.url||w.hurl||'',iurl:d?d.url:(w.iurl||''),checked:Date.now(),meta})});
       changed++;out.push({name:w.name,ok:true,best:r.offers[0]});
     }
-    if(changed)await fetch(root+'.json',{method:'PATCH',body:JSON.stringify({updated:Date.now()})});
+    if(changed)await fetch(J(''),{method:'PATCH',body:JSON.stringify({updated:Date.now()})});
+    // denní záloha celé databáze (posledních 14 dní)
+    try{
+      const all=await (await fetch(J(''))).json();
+      if(all&&(all.orders||all.watches)){
+        const bk=root+'-backups',day=new Date().toISOString().slice(0,10);
+        const Q=SEC?'?'+SEC:'';
+        await fetch(bk+'/'+day+'.json'+Q,{method:'PUT',body:JSON.stringify(all)});
+        const keys=await (await fetch(bk+'.json?shallow=true'+(SEC?'&'+SEC:''))).json();
+        for(const k of Object.keys(keys||{}).sort().slice(0,-14))await fetch(bk+'/'+k+'.json'+Q,{method:'DELETE'});
+      }
+    }catch(e){}
     res.status(200).json({checked:out.length,changed,out});
   }catch(e){res.status(500).json({error:String(e.message||e)})}
 };

@@ -55,3 +55,13 @@ Funguje jen na nasazené adrese (Vercel), ne při otevření souboru z disku. Ne
 - **Název produktu** (např. `JBL Tour One M2`) → najdou se všechny obchody a ceny (Heureka + Idealo.de).
 - **Odkaz na konkrétní nabídku** (např. adresa na alza.cz) → hlídá se jen tato nabídka (cena se čte ze stránky). U chráněných webů (Amazon) to nemusí projít – pak použij Keepa/CamelCamelCamel e-maily.
 - **Odkaz na produkt na Heurece** → porovnání všech obchodů z této stránky.
+
+## Novinky: bezpečnost, zálohy, upozornění
+
+**Přihlášení (volitelné).** Nastavení → Zabezpečení účtem: zadej Web API Key Firebase projektu a e-mail + heslo (Firebase Authentication → Email/Password musí být zapnuté). Aplikace pak posílá token ke každému požadavku. Teprve až jsou přihlášená *všechna* zařízení, přepni pravidla Realtime Database na `auth != null`. Servery (Vercel `/api/cron`) a Apps Script se přihlašují databázovým tajemstvím: Firebase → Project settings → Service accounts → Database secrets → vlož do Vercel env `FB_SECRET` a do Apps Script → Project settings → Script properties `FB_SECRET`.
+
+**Zálohy.** Aplikace i cron ukládají denní zálohu do `<cesta>-backups/<datum>` (14 dní). Nastavení → Zálohy a obnovení: výpis, obnovení, „Vrátit poslední synchronizaci“. Slučování dat je po položkách (smazané položky se pamatují jako náhrobky).
+
+**Upozornění.** Hlídač cen: u každé položky pravidlo (výchozí / 5 % / 10 % / 20 % / pod průměr / jakýkoli pokles), období grafu (30 d – vše) a výběr jiné varianty produktu. Nastavení → Upozornění zapne oznámení prohlížeče (pokles ceny, denně zásilky k vyzvednutí a končící lhůta vrácení; fungují, dokud je aplikace otevřená/na pozadí). E-maily při zavřené aplikaci: v Apps Scriptu spusť `nastavit` (založí i `cenovaUpozorneni` denně v 8:00 a `tydenniSouhrn` v pondělí v 7:00).
+
+**Další.** Motiv „Podle systému“, odkazy na sledování zásilek (DPD, PPL, GLS, UPS, Zásilkovna, Balíkovna, Česká pošta, DHL), šablona reklamace/odstoupení (Záruky), sdílení odkazu z prohlížeče do aplikace (po instalaci PWA; Android/Chrome), testy v `tests/` + GitHub Actions (`npm test`).

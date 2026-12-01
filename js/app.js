@@ -33,10 +33,10 @@ const STEPS=['Vytvořeno','Odesláno','K vyzvednutí','Doručeno'];
 const CARRIERS=['Zásilkovna','PPL','Balíkovna','DHL','AlzaBox'];
 const CATS=['Elektronika','Domácnost','Móda','Kosmetika','Hobby','Ostatní'];
 const CATEMO={Elektronika:'🎧',Domácnost:'🏠',Móda:'👟',Kosmetika:'🧴',Hobby:'🎮',Ostatní:'📦'};
-const THEMES={obsidian:['Obsidian Black','#050506'],navy:['Midnight Navy','#070b1a'],emerald:['Emerald Dark','#030a07'],light:['Clean Light','#f3f3f6']};
+const THEMES={auto:['Podle systému','#030a07'],obsidian:['Obsidian Black','#050506'],navy:['Midnight Navy','#070b1a'],emerald:['Emerald Dark','#030a07'],light:['Clean Light','#f3f3f6']};
 const ACCENTS={violet:['Fialová','#8b5cf6'],blue:['Modrá','#3b82f6'],emerald:['Smaragdová','#10b981'],amber:['Jantarová','#f59e0b'],pink:['Růžová','#ec4899']};
 const SHOPS=['Alza','Mall.cz','Datart','CZC.cz','Okay'];
-const TRACK={'Zásilkovna':'https://tracking.packeta.com/cs/?id=','PPL':'https://www.ppl.cz/vyhledat-zasilku?shipmentId=','Balíkovna':'https://www.postaonline.cz/trackandtrace/-/zasilka/cislo?parcelNumbers=','DHL':'https://www.dhl.com/cz-cs/home/tracking.html?tracking-id=','AlzaBox':'https://www.alza.cz/alzabox'};
+const TRACK={'DPD':'https://www.dpd.com/cz/cs/sledovani-zasilek/?parcelNumber=','GLS':'https://gls-group.com/CZ/cs/sledovani-zasilek?match=','UPS':'https://www.ups.com/track?tracknum=','Česká pošta':'https://www.postaonline.cz/trackandtrace/-/zasilka/cislo?parcelNumbers=','Zásilkovna':'https://tracking.packeta.com/cs/?id=','PPL':'https://www.ppl.cz/vyhledat-zasilku?shipmentId=','Balíkovna':'https://www.postaonline.cz/trackandtrace/-/zasilka/cislo?parcelNumbers=','DHL':'https://www.dhl.com/cz-cs/home/tracking.html?tracking-id=','AlzaBox':'https://www.alza.cz/alzabox'};
 const mapUrl=q=>'https://mapy.cz/zakladni?q='+encodeURIComponent(q);
 function shopSearch(shop,q){const e=encodeURIComponent(q);return({'Alza':'https://www.alza.cz/search.htm?exps='+e,'Mall.cz':'https://www.mall.cz/hledani/'+e,'Datart':'https://www.datart.cz/vyhledavani.html?q='+e,'CZC.cz':'https://www.czc.cz/'+e+'/hledat','Okay':'https://www.okay.cz/vyhledavani/?q='+e})[shop]||'https://www.google.com/search?q='+e+'+'+encodeURIComponent(shop)}
 function tile(emoji,hue){
@@ -107,8 +107,10 @@ function dropInfo(w){
   if(c.length<2)return no;
   const cur=c[c.length-1].v,prev=c.slice(0,-1).filter(x=>x.t>=Date.now()-31*DAY).map(x=>x.v);
   if(!prev.length)return no;
-  const ref=Math.max(...prev),abs=Math.max(0,ref-cur),pct=ref?abs/ref*100:0;
-  return{abs,pct,ref,alert:pct>=10||(abs>=1200&&pct>=6)};
+  const rule=w.rule||'auto',avg=prev.reduce((a,x)=>a+x,0)/prev.length;
+  const ref=rule==='avg'?avg:Math.max(...prev),abs=Math.max(0,ref-cur),pct=ref?abs/ref*100:0;
+  const al=rule==='any'?abs>=1:rule==='avg'?pct>=5:/^p\d+$/.test(rule)?pct>=+rule.slice(1):(pct>=10||(abs>=1200&&pct>=6));
+  return{abs,pct,ref,alert:al};
 }
 function orderMatches(o,f){
   switch(f){
@@ -122,7 +124,7 @@ function orderMatches(o,f){
   }
 }
 const FILTERS=[['all','Vše'],['pin','Čeká na vyzvednutí / PIN'],['way','Na cestě'],['unsent','Neodeslané'],['done','Vyzvednuto']];
-const ui={filter:'all',q:'',period:'365',tab:'text',pendingDoc:null,shop:'all',wf:'all',gran:'month',aShop:'all',aCat:'all',aSt:'all'};
+const ui={wp:90,filter:'all',q:'',period:'365',tab:'text',pendingDoc:null,shop:'all',wf:'all',gran:'month',aShop:'all',aCat:'all',aSt:'all'};
 function setStatus(o,s){o.status=Math.max(0,Math.min(3,s));if(o.status===3){if(!o.dt)o.dt=Date.now()}else o.dt=null}
 function dupOf(ord,ignoreId){
   const no=(ord.orderNo||'').trim().toLowerCase(),tr=(ord.tracking||'').trim().toLowerCase();
@@ -133,7 +135,7 @@ function dupOf(ord,ignoreId){
 const ROUTES=[['prehled','Přehled'],['zasilky','Zásilky'],['seznam','Seznam'],['ceny','Hlídač cen'],['zaruky','Záruky'],['analytika','Analytika']];
 function route(){const h=(location.hash||'').slice(1);return(ROUTES.some(r=>r[0]===h)||h==='nastaveni')?h:'prehled'}
 function applyTheme(){
-  document.documentElement.dataset.theme=S.settings.theme;document.documentElement.dataset.accent=S.settings.accent;
+  document.documentElement.dataset.theme=S.settings.theme==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'emerald'):S.settings.theme;document.documentElement.dataset.accent=S.settings.accent;
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[S.settings.theme][1];
 }
 function renderNav(){
@@ -222,7 +224,7 @@ function vWar(){
     const dn=o.status===3,rl=dn?left(retEnd(o)):0,wl=dn?left(warEnd(o)):0;
     return `<div class="card war"><div><div class="sub"><b class="sh">${esc(o.shop)}</b> • ${dn?`Vyzvednuto (${new Date(o.dt).toISOString().slice(0,10)})`:`<span style="color:var(--warn)">${o.status===2?'Čeká na vyzvednutí':o.status===1?'Na cestě':'Ještě není na cestě'}</span>`}</div><div class="nm">${esc(o.name)}</div>
      <div class="sub">${dn?`Vrácení bez udání důvodu: ${rl>0?`<b class="gr">zbývá ${rl} ${rl===1?'den':rl<5?'dny':'dní'}</b>`:'lhůta vypršela'} • Záruka: ${wl>0?`<b>${Math.max(1,Math.round(wl/30))} měs.</b>`:'skončila'}`:'Odpočet běží po vyzvednutí zásilky'}</div></div>
-     <button class="btn sm" data-act="ics" data-id="${o.id}">Připomínka (.ics)</button></div>`}).join('');
+     <div style="display:grid;gap:6px"><button class="btn sm" data-act="ics" data-id="${o.id}">Připomínka (.ics)</button>${dn?`<button class="btn sm" data-act="claim" data-id="${o.id}">Reklamace / vrácení</button>`:''}</div></div>`}).join('');
   return `<div class="top"><div><h1>Záruky &amp; 14denní lhůta pro vrácení</h1><div class="sub">Automaticky sledované položky z vašich objednávek včetně exportu připomínek do kalendáře (.ics).</div></div></div>
    <div class="chips">${WFIL.map(x=>`<button class="chip ${f===x[0]?'on':''}" data-act="wf" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`+(rows||'<div class="card empty">Žádné položky v tomto filtru.</div>');
 }
@@ -263,11 +265,11 @@ function vPrices(){
   (S.watches.length?`<div class="grid watches">${cards}</div>`:`<div class="card empty">Zatím nic nehlídáš. Zadej název nebo odkaz na produkt.</div>`);
 }
 function chartSvg(w){
-  const c=carried(w).filter(x=>x.p.some(v=>v>0));
+  const per=ui.wp==null?90:ui.wp,c=carried(w).filter(x=>x.p.some(v=>v>0)&&(!per||x.t>=Date.now()-per*DAY));
   if(c.length<2)return '<div class="sub">Graf se zobrazí po zapsání alespoň dvou cen v různých dnech.</div>';
   const W=640,H=220,pl=46,pr=10,pt=10,pb=24,n=c.length;
   const all=c.flatMap(h=>h.p.filter(v=>v>0)),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.08||10,lo=mn-pad,hi=mx+pad;
-  const X=i=>pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+  const t0=c[0].t,t1=c[n-1].t,X=i=>pl+((c[i].t-t0)/((t1-t0)||1))*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
   const cols=['#60a5fa','#f472b6','#fbbf24','#a78bfa','#34d399'];
   let g='';for(let k=0;k<4;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mu)">${Math.round(v).toLocaleString('cs-CZ')}</text>`}
   const lines=w.shops.map((s,k)=>{const pts=c.map((h,i)=>h.p[k]>0?X(i).toFixed(1)+','+Y(h.p[k]).toFixed(1):null).filter(Boolean);return pts.length>1?`<polyline fill="none" stroke="${cols[k%5]}" stroke-width="1.3" opacity=".55" points="${pts.join(' ')}"/>`:''}).join('');
@@ -284,7 +286,9 @@ function watchModal(id,focus){
    <div class="wtop" style="margin-bottom:12px">${imgTag({name:w.name,category:w.category,img:w.img})}<div class="t"><div class="sub gr">${b?esc(b.s.name)+' • '+st.of.length+' nabídek':'Zatím bez ceny'}</div><div class="nm">${esc(w.name)}</div></div><div class="pr">${b?`<b>${money(b.p)}</b>${st.orig?`<div class="sub"><s>${money(st.orig)}</s> <span class="gr">(−${Math.round((1-b.p/st.orig)*100)} %)</span></div>`:''}<div class="sub">Bez DPH: ${money(b.p/1.21)}</div>`:''}</div></div>
    ${d.alert&&b?`<div class="card drop" style="margin-bottom:12px;cursor:default"><div class="bang">!</div><div><b>Cena klesla o ${d.pct.toFixed(1)} % (−${money(d.abs)})</b><div class="sub">Nejvýhodnější nákup právě teď: ${esc(b.s.name)} za ${money(b.p)}</div></div></div>`:''}
    <div class="stats4"><div><span>Náskok před 2. cenou</span><b class="gr">${st.sec?sgn(st.sec.p-b.p):'—'}</b><i>${st.sec?esc(st.sec.s.name):''}</i></div><div><span>Úspora vs. průměr</span><b class="gr">${b&&st.avg?money(Math.max(0,st.avg-b.p)):'—'}</b><i>Průměr ${st.avg?money(st.avg):'—'}</i></div><div><span>Rozdíl min – max</span><b>${st.r.length?money(st.max-st.min):'—'}</b><i>${st.of.length} sledovaných možností</i></div><div><span>Nejlevnější nabídka</span><b class="gr">${b?money(b.p):'—'}</b><i>${b?esc(b.s.name):''}</i></div></div>
-   <div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><span class="sub">Vývoj ceny v čase</span><span class="sub">Nejníže: <b class="gr">${st.r.length?money(st.min):'—'}</b> • Nejvýše: <b>${st.r.length?money(st.max):'—'}</b> • Záznamů: ${st.r.length}</span></div>${chartSvg(w)}</div>
+   <div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><span class="sub">Vývoj ceny v čase</span><span class="seg">${[[30,'30 dní'],[90,'3 měs.'],[365,'Rok'],[0,'Vše']].map(x=>`<button class="${(ui.wp==null?90:ui.wp)===x[0]?'on':''}" data-act="wp" data-id="${w.id}" data-v="${x[0]}">${x[1]}</button>`).join('')}</span><span class="sub">Nejníže: <b class="gr">${st.r.length?money(st.min):'—'}</b> • Nejvýše: <b>${st.r.length?money(st.max):'—'}</b> • Záznamů: ${st.r.length}</span></div>${chartSvg(w)}</div>
+   <div class="card" style="margin:12px 0 0"><label class="fl" for="wrule">Kdy mě upozornit na pokles</label><select id="wrule" class="sel" data-wrule="${w.id}">${[['auto','Výchozí (o 10 % nebo o 1 200 Kč a 6 %)'],['p5','Při poklesu o 5 % a více'],['p10','Při poklesu o 10 % a více'],['p20','Při poklesu o 20 % a více'],['avg','Když cena klesne pod 30denní průměr'],['any','Při jakémkoli poklesu']].map(x=>`<option value="${x[0]}" ${(w.rule||'auto')===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+   ${(w.alts&&w.alts.length>1)?`<details class="card" style="margin:12px 0 0"><summary style="cursor:pointer;font-weight:600">Není to ten správný produkt / varianta?</summary><div style="margin-top:8px;display:grid;gap:6px">${w.alts.filter(a=>a.url!==w.hurl).map(a=>`<button class="btn sm" style="text-align:left" data-act="w-alt" data-id="${w.id}" data-v="${esc(a.url)}">${esc(a.name)}</button>`).join('')}</div></details>`:''}
    <div class="row" style="margin:12px 0 0"><label class="chip ${w.fFree?'on':''}"><input type="checkbox" data-act="w-flag" data-id="${w.id}" data-v="fFree" ${w.fFree?'checked':''} style="width:auto;margin-right:6px">Jen doprava zdarma</label><label class="chip ${w.fFast?'on':''}"><input type="checkbox" data-act="w-flag" data-id="${w.id}" data-v="fFast" ${w.fFast?'checked':''} style="width:auto;margin-right:6px">Jen rychlé dodání (skladem, do 3 dnů)</label></div>
    <h2 style="margin:14px 0 8px;font-size:15px">Přehled cen a variant podle obchodů</h2>
    ${st.of.length?st.of.map((x,i)=>`<div class="offer"><div style="flex:1;min-width:0"><b>${esc(x.s.name)}</b>${i===0?' <span class="badge ok">NEJLEPŠÍ CENA</span>':` <span class="badge warn">${sgn(x.p-b.p)} (+${Math.round((x.p/b.p-1)*100)} %) oproti nejlevnějšímu</span>`}<div class="bar"><i style="width:${Math.round(b.p/x.p*100)}%"></i></div><div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${chips(x.m)}</div></div><b>${money(x.p)}</b>${x.s.url?`<a class="btn sm pri" target="_blank" rel="noopener" href="${esc(x.s.url)}">Otevřít</a>`:''}</div>`).join(''):'<div class="card empty">Zatím žádná zapsaná cena.</div>'}
@@ -572,6 +576,8 @@ document.addEventListener('click',async e=>{
     case 'a-reset':ui.aShop=ui.aCat=ui.aSt='all';ui.gran='month';render();break;
     case 'w-refresh-all':{toast('Obnovuji ceny…');refreshAll(true);break}
     case 'w-refresh':{const w=S.watches.find(x=>x.id===id);if(w){toast('Obnovuji ceny…');refreshWatch(w,{announce:true})}break}
+    case 'wp':ui.wp=+v;watchModal(id);break;
+    case 'w-alt':{const w=S.watches.find(x=>x.id===id);if(w){w.hurl=v;w.iurl='';w.hist=[];w.shops=[];w.meta={};w.alts=[];save();watchModal(id);refreshWatch(w,{announce:true})}break}
     case 'w-flag':{const w=S.watches.find(x=>x.id===id);if(w){w[v]=!w[v];save();render();watchModal(id)}break}
     case 'w-edit':watchModal(id,true);break;
     case 'del-rec':{const w=S.watches.find(x=>x.id===id);if(w){const h=w.hist[+el.dataset.hi];if(h){h.p[+el.dataset.k]=0;if(!h.p.some(x=>x>0))w.hist.splice(+el.dataset.hi,1);save();render();watchModal(id)}}break}
@@ -615,6 +621,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.wrule){const w=S.watches.find(x=>x.id===e.target.dataset.wrule);if(w){w.rule=e.target.value;save();render();toast('Pravidlo upozornění uloženo')}return}
   const m={'s-shop':'shop','a-shop':'aShop','a-cat':'aCat','a-st':'aSt'}[e.target.id];if(m){ui[m]=e.target.value;render()}
   if(e.target.id==='impFile')handleFile(e.target.files[0]);
   if(e.target.id==='dbFile'){const f=e.target.files[0];if(f){const rd=new FileReader();rd.onload=()=>{document.querySelector('form[data-form=importDb] textarea').value=String(rd.result)};rd.readAsText(f)}}
@@ -641,12 +648,13 @@ async function refreshWatch(w,opt){
     const qs=w.link?'l='+encodeURIComponent(w.link):'q='+encodeURIComponent(w.name)+(w.hurl?'&u='+encodeURIComponent(w.hurl):'')+(w.iurl?'&i='+encodeURIComponent(w.iurl):'');
     const r=await (await fetch('/api/price?'+qs)).json();
     w.checked=Date.now();
-    if(!r.found){save();if(opt.announce)toast('Ceny se nepodařilo najít – zkus přesnější název nebo zapiš cenu ručně');render();return false}
+    if(!r.found){save();if(opt.announce)toast('Ceny se nepodařilo najít'+(r.why?' ('+r.why+')':'')+' – zkus přesnější název nebo zapiš cenu ručně');render();return false}
+    if(r.alts)w.alts=r.alts;
     if(opt.announce&&r.name&&!w.named)w.name=r.name;
     if(r.link&&r.img&&!w.img)w.img=r.img;
     const d=applyOffers(w,r);save();render();
     if(opt.announce)toast('Nalezeno '+r.offers.length+' obchodů – nejlevněji '+(d.shop||r.offers[0].shop)+' '+money(d.nowP||r.offers[0].price));
-    else if(d.prevP&&d.nowP&&d.nowP<d.prevP)toast('Pokles ceny: '+w.name+' −'+money(d.prevP-d.nowP)+' ('+d.shop+')');
+    else if(d.prevP&&d.nowP&&d.nowP<d.prevP){toast('Pokles ceny: '+w.name+' −'+money(d.prevP-d.nowP)+' ('+d.shop+')');if(dropInfo(w).alert&&window.notify)notify('Pokles ceny: '+w.name,'−'+money(d.prevP-d.nowP)+' • nejlevněji '+d.shop+' za '+money(d.nowP),'drop-'+w.id)}
     return true;
   }catch(e){if(opt.announce)toast('Hledání cen není dostupné (offline?)');return false}
 }

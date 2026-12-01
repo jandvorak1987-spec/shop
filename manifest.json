@@ -9,6 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#030a07",
   "theme_color": "#030a07",
+  "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
   "icons": [
     {
       "src": "icon-192.png",

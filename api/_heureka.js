@@ -26,6 +26,15 @@ function pickProduct(html,q){
   }
   return best;
 }
+// Další kandidáti z výpisu (varianty/podobné produkty) pro ruční výběr.
+function rankProducts(html,q,n){
+  const qt=toks(q);if(!qt.length)return[];
+  const urls=[...new Set([...html.matchAll(/href="(https:\/\/[a-z0-9-]+\.heureka\.cz\/[a-z0-9-]+\/)"/g)].map(m=>m[1]))]
+    .filter(u=>!/^https:\/\/(www|akce|obchody|blog|poradna)\./.test(u));
+  return urls.map(u=>{const st=toks(u.split('/')[3]);const hit=qt.filter(t=>st.includes(t)).length;
+    return{url:u,name:u.split('/')[3].replace(/-/g,' '),s:hit*10-(st.length-hit)}})
+    .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n||6).map(({url,name})=>({url,name}));
+}
 function parseProduct(html,url){
   const nd=nextData(html);
   const pd=nd&&nd.props&&nd.props.pageProps&&nd.props.pageProps.initialData&&nd.props.pageProps.initialData.productDetail;
@@ -51,9 +60,10 @@ async function lookup({q,u}){
   }
   let res=parseProduct(page.html,page.url);
   if(!res&&!u){
+    const alts=rankProducts(page.html,q,6);
     const pu=pickProduct(page.html,q);
-    if(pu){const p2=await get(pu);res=parseProduct(p2.html,p2.url)}
+    if(pu){const p2=await get(pu);res=parseProduct(p2.html,p2.url);if(res)res.alts=alts}
   }
   return res;
 }
-module.exports={lookup,parseProduct,pickProduct,toks};
+module.exports={rankProducts,lookup,parseProduct,pickProduct,toks};
