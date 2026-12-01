@@ -35,3 +35,5 @@ kbd{font:600 11px/1 inherit;border:1px solid var(--bd);border-bottom-width:2px;b
   .kpi .v{font-size:26px;white-space:nowrap}
   .sech{flex-wrap:wrap;gap:4px}
 }
+
+@media(max-width:900px){.kpis[style]{grid-template-columns:1fr 1fr!important}.sec .row{flex-wrap:wrap!important}.sec .row input{flex:1 1 100%}.sec .row .btn{flex:1}}

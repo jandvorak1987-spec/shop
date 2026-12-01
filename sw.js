@@ -1,5 +1,5 @@
 /* MyShop Service Worker – offline cache aplikační schránky */
-const CACHE = 'myshop-v7';
+const CACHE = 'myshop-v10';
 const SHELL = ['./', 'index.html', 'css/app.css', 'css/fx.css', 'css/ux.css', 'js/ux.js', 'js/app.js', 'js/fx.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {

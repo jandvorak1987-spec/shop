@@ -39,3 +39,14 @@ spusť funkci `nastavit` a potvrď přístup ke Gmailu. Pak každých 10 minut z
 ## Fotky produktů
 Funkce `api/image.js` (Vercel) hledá fotku podle názvu produktu a aplikace si ji uloží k objednávce / hlídanému produktu.
 Funguje jen na nasazené adrese (Vercel), ne při otevření souboru z disku. Nepovedené nebo nenalezené fotky nahrazuje barevná dlaždice.
+
+## Automatické ceny (Hlídač cen)
+- V hlídači stačí napsat název produktu. `api/price.js` najde produkt na Heurece.cz a vrátí ceny všech obchodů.
+- Aplikace ceny obnovuje při otevření (nejvýš co 6 hodin) a ukládá denní historii.
+- **Kontrola i při zavřené aplikaci:** `api/cron.js` běží denně (vercel.json). Ve Vercelu → Settings → Environment Variables přidej
+  `FB_PATH` = tvoje tajná cesta (např. `myshop-cc1b69cfe28b219b0a2c`) a znovu nasaď (Redeploy). Volitelně `CRON_SECRET`.
+
+## Amazon.de a německé ceny
+- **Idealo.de:** ke každému produktu se přidá řádek „Idealo.de (nejnižší v EU)" s cenou převedenou na Kč kurzem ČNB (bez dopravy do ČR). Pokud Idealo server blokuje, řádek se prostě nezobrazí.
+- **Amazon.de přes Keepa / CamelCamelCamel:** založ si zdarma sledování produktu s upozorněním e-mailem. Apps Script (`gmail-import.gs`, funkce `cenoveAlerty`) e-mail najde,
+  spáruje s produktem v hlídači podle názvu (nebo založí nový) a zapíše cenu „Amazon.de". Zpracované e-maily dostanou štítek `myshop-ceny`.
