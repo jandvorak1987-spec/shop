@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; --bg: #04100c; --s: #0a1c16; --bd: #1e3f31; --fg: #e8fff6; --mu: #86b4a2; --ac: #10b981; --bad: #ef4444; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 360px; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+  main { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 15px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+  h1 a { font-size: 12px; font-weight: 400; color: var(--mu); }
+  .box { background: var(--s); border: 1px solid var(--bd); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .t { font-weight: 600; overflow-wrap: anywhere; }
+  .m { color: var(--mu); font-size: 12px; }
+  button { font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--bd); background: var(--s); color: var(--fg); padding: 8px 10px; cursor: pointer; }
+  button.pri { background: var(--ac); border-color: var(--ac); color: #04100c; }
+  button:disabled { opacity: .55; cursor: default; }
+  input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 6px; }
+  .item { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--bd); cursor: pointer; }
+  .item:first-child { border-top: 0; }
+  .p { text-align: right; white-space: nowrap; font-weight: 700; }
+  .down { color: var(--bad); font-size: 12px; font-weight: 700; }
+  a { color: var(--ac); }
+  .ok { color: var(--ac); }
+  .err { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>MyShop – Hlídač cen <a href="#" id="openApp">Otevřít aplikaci</a></h1>
+  <div id="setup" class="box" hidden>
+    <div>Nejdřív propoj rozšíření s MyShopem. Stačí vložit odkaz pro spárování.</div>
+    <button class="pri" id="openOpts" type="button">Otevřít nastavení</button>
+  </div>
+  <div id="page" class="box" hidden></div>
+  <form id="addForm" class="row" hidden>
+    <input id="q" type="text" placeholder="Přidat podle názvu produktu" aria-label="Název produktu">
+    <button class="pri" type="submit">Hlídat</button>
+  </form>
+  <div id="msg" class="m" role="status"></div>
+  <div id="list"></div>
+</main>
+<script src="common.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

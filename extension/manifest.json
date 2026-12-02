@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "MyShop – Hlídač cen",
+  "version": "1.0.0",
+  "description": "Jedním klikem přidá produkt z e-shopu do hlídače cen v MyShopu a upozorní na pokles ceny.",
+  "permissions": ["activeTab", "scripting", "storage", "alarms", "notifications"],
+  "action": { "default_popup": "popup.html", "default_title": "MyShop – Hlídač cen" },
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "icons": { "128": "icon.png" }
+}

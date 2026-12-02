@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Nastavení – MyShop Hlídač cen</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 560px; margin: 32px auto; padding: 0 16px; background: #04100c; color: #e8fff6; }
+  label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-weight: 600; }
+  small { font-weight: 400; color: #86b4a2; }
+  input { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid #1e3f31; background: #0a1c16; color: inherit; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 0; background: #10b981; color: #04100c; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Propojení s MyShopem</h1>
+<form id="f">
+  <label>Odkaz pro spárování nebo tajná cesta <small>V MyShopu: Nastavení → Firebase → „Kopírovat odkaz pro spárování“. Vlož ho sem celý.</small><input id="path" type="text" required autocomplete="off"></label>
+  <label>Adresa aplikace <small>například https://shop-3iie.vercel.app (otevře se po kliknutí na oznámení, používá se pro náhled cen)</small><input id="app" type="url" placeholder="https://…"></label>
+  <label>Adresa databáze <small>výchozí je databáze MyShopu, mění se jen u jiné</small><input id="db" type="url"></label>
+  <button type="submit">Uložit a vyzkoušet</button> <span id="s" role="status"></span>
+</form>
+<script src="common.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
